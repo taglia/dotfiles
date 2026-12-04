@@ -53,9 +53,8 @@
   networking.firewall.allowedTCPPorts = [ 2022 ];
 
   environment.systemPackages = [
-    # Needed by `nixos-rebuild --flake` against a git tree. Git 2.54.1 until
-    # the channel carries it; see lib/patched-git.nix.
-    (import ../../lib/patched-git.nix pkgs)
+    # Needed by `nixos-rebuild --flake` against a git tree.
+    pkgs.git
     pkgs.ghostty.terminfo
   ];
 

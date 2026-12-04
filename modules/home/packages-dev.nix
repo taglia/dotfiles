@@ -28,7 +28,7 @@
     nixfmt
 
     # TeX
-    texlive.combined.scheme-small
+    texliveSmall
     ghostscript
   ];
 }

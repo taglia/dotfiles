@@ -5,13 +5,7 @@ import { join } from "node:path";
 export const OUTPUT_BYTES = 50 * 1024;
 export const LOG_BYTES = 5 * 1024 * 1024;
 export type State =
-  | "blocked"
-  | "queued"
-  | "running"
-  | "stopping"
-  | "completed"
-  | "failed"
-  | "cancelled";
+  "blocked" | "queued" | "running" | "stopping" | "completed" | "failed" | "cancelled";
 export interface Brief {
   title: string;
   model: string;

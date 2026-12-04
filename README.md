@@ -117,10 +117,10 @@ Build it without switching first:
 nix build .#darwinConfigurations.mbp.system
 ```
 
-Then switch when ready. On a fresh machine `darwin-rebuild` is not on `PATH` yet (it only appears after the first activation), so run it from the flake's nix-darwin input the first time (nix-darwin 26.05 requires `sudo`):
+Then switch when ready. On a fresh machine `darwin-rebuild` is not on `PATH` yet (it only appears after the first activation), so run it from the flake's nix-darwin input the first time (nix-darwin 26.11 requires `sudo`):
 
 ```bash
-sudo nix run nix-darwin/nix-darwin-26.05#darwin-rebuild -- switch --flake .#mbp
+sudo nix run nix-darwin/nix-darwin-26.11#darwin-rebuild -- switch --flake .#mbp
 ```
 
 After that first activation, subsequent switches are simply:
@@ -158,13 +158,13 @@ docker version
 You can run Home Manager without installing it globally:
 
 ```bash
-nix run github:nix-community/home-manager/release-26.05 -- switch --flake .#mbp-home
+nix run github:nix-community/home-manager/release-26.11 -- switch --flake .#mbp-home
 ```
 
 Replace `mbp-home` with the target you chose, e.g.:
 
 ```bash
-nix run github:nix-community/home-manager/release-26.05 -- switch --flake .#linux
+nix run github:nix-community/home-manager/release-26.11 -- switch --flake .#linux
 ```
 
 ## 7) Shells

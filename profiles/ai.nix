@@ -72,15 +72,11 @@ in
   };
 
   home.packages = [
-    # Pinned to the stable channel, not unstable: rtk 0.43.0 (in nixos-unstable
-    # at the time of writing) fails its check build because its own
-    # `[lints.rust] warnings = "deny"` turns two dead-code items (exposed only in
-    # the test build by Rust's new dead_code_pub_in_binary analysis) into hard
-    # errors. The upstream fix (`env.RUSTFLAGS = "--cap-lints warn"`) is in
-    # nixpkgs master but had not reached `nixos-unstable` yet. Stable ships
-    # rtk 0.41.0, whose older Rust toolchain predates that analysis, so it
-    # builds cleanly. Move back to unstable once nixos-unstable carries the
-    # fix and you want the newer release.
+    # From the stable channel. It was pinned there while unstable's rtk
+    # 0.43.0 failed its check build (its `[lints.rust] warnings = "deny"`
+    # turned new dead-code findings into errors). Since the move to
+    # nixos-26.11 both channels ship the same fixed release (1.2.1 on
+    # 2026-12-04), so there is nothing to gain from unstable for now.
     pkgs.rtk
     # claude-code and opencode are Bun executables, so they embed Bun's copy of
     # Brotli (CVE-2026-111497, fixed in Bun 1.4.4). Upstream builds claude-code
