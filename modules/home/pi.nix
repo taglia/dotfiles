@@ -1,8 +1,8 @@
 {
   lib,
   pkgs,
-  # Stable-channel Node shared with profiles/ai.nix (see the SECURITY PIN note
-  # there); the same runtime builds Pi, runs Pi and installs its extensions.
+  # Node runtime shared with profiles/ai.nix; the same runtime builds Pi, runs
+  # Pi and installs its extensions.
   piNodejs,
   ...
 }:

@@ -77,16 +77,6 @@ channel inside a weekly update without the user's go-ahead.
   >= 2.54.1; when it is, delete `lib/patched-git.nix` and its two callers. It
   covers only the `git` on PATH: packages that depend on Git (the `nix fmt`
   wrapper, Neovim plugins, fetchers) keep the channel's build.
-- **Pi's Node.js pinned to stable for 24.22.3** (`profiles/ai.nix` `piNodejs`,
-  consumed by `modules/home/pi.nix`): the 2026-11-10 Node security release
-  (16 CVEs, 7 high, all in the HTTP/2, HTTPS and TLS _server_ code paths)
-  reached nixos-26.05 on 2026-11-20, while nixos-unstable is still on 24.22.2
-  (its bump, PR 586806, is on `staging`). `piNodejs` therefore selects stable
-  `pkgs.nodejs` for Pi, `pi-npm` and the Node in `home.packages`, and Pi is
-  built locally against it. The pin turns itself off once
-  `nix eval --inputs-from . nixpkgs-unstable#nodejs.version` is >= 24.22.3;
-  when it is, reduce `piNodejs` back to plain `pkgs-unstable.nodejs` and drop
-  this entry.
 - **snacks.nvim patched for tmux `extended-keys always`**
   (`modules/home/vim/plugins/snacks.nix`, `plugins.snacks.package`): Snacks'
   image terminal detection only applies its tmux workaround when
