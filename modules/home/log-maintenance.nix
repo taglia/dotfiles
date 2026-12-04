@@ -11,6 +11,12 @@ in
   # Hourly is intentional: bounds are periodic rather than hard write limits.
   launchd.agents.log-maintenance = {
     enable = true;
+    # Background (`user/<uid>`) domain, not the default GUI one: the job needs
+    # no Aqua session, and the admin account that runs the switch is never
+    # logged in graphically. Since Home Manager 26.11 a failed bootstrap into
+    # a missing `gui/<uid>` domain ("125: Domain does not support specified
+    # action") aborts the whole activation, including the homes after it.
+    domain = "user";
     config = {
       ProgramArguments = [ "${maintenance}" ];
       StartInterval = 3600;
