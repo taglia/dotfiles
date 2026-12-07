@@ -93,6 +93,14 @@ update-mas:
 # diagnostic below and refused by update-brew-greedy.
 self_update_only := "tailscale-app"
 
+# check-brew-greedy without `--greedy`: auto_updates casks appear only when the
+# installed app bundle is older than the catalog, so this list is actionable.
+# Run as the Homebrew admin user, which owns the prefix.
+check-brew:
+    {{brew_admin_guard}}
+    brew update
+    brew outdated --cask --verbose
+
 # Diagnostic only, not an upgrade queue. `--greedy` bypasses the bundle-version
 # check, so this lists every auto_updates cask whose Caskroom record differs
 # from the catalog, including apps that already self-updated (harmless record
