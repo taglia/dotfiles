@@ -60,18 +60,6 @@ in
     publicKeys = workstations;
     envVarFile = "OLLAMA_API_KEY_FILE";
   };
-  "secrets/pi-moonshot-api-key.age" = {
-    publicKeys = workstations;
-    envVarFile = "MOONSHOT_API_KEY_FILE";
-  };
-  "secrets/opencode-zen-api-key.age" = {
-    publicKeys = workstations;
-    envVarFile = "ZEN_API_KEY_FILE";
-  };
-  "secrets/openrouter-api-key.age" = {
-    publicKeys = workstations;
-    envVarFile = "OPENROUTER_API_KEY_FILE";
-  };
   # The entire aerc accounts.conf (modules/home/mail.nix), deployed whole
   # like ssh-config.age: account names, addresses, usernames and app
   # passwords are all inside the ciphertext, so none of it reaches the
@@ -82,12 +70,6 @@ in
   "secrets/mail-accounts.age" = {
     publicKeys = [ mbp ];
     path = ".config/aerc/accounts.conf";
-  };
-  "secrets/openclaw-moonshot-api-key.age" = {
-    publicKeys = [
-      openclaw-hetzner
-    ];
-    envVarFile = "MOONSHOT_API_KEY_FILE";
   };
   "secrets/openclaw-kagi-api-key.age" = {
     publicKeys = [
