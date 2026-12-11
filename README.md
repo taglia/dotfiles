@@ -83,10 +83,8 @@ Targets are defined in `lib/hosts.nix` (the `hosts` table) and exposed by `flake
 - `linux-arm`
 - `linux-minimal-arm`
 
-There are also two NixOS hosts:
+There is also one NixOS host:
 
-- `utm-vm` (`nixosConfigurations.utm-vm`): an aarch64-linux UTM virtual
-  machine, switched with `just switch-utm-vm`.
 - `ec2-x86-vm` (`nixosConfigurations.ec2-x86-vm`): an x86_64-linux AWS EC2
   instance built on the NixOS Amazon image, set up as a dev + AI workstation
   without the private agenix profile; switched on the instance itself with

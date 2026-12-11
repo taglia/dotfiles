@@ -193,12 +193,8 @@ let
     ../modules/home/media.nix
   ];
 
-  # The Home Manager module set shared by the standalone `linux-private`
-  # configuration and the `utm-vm` NixOS host, so the VM gets the same user
-  # environment (AI tools + private agenix secrets) as `linux-private`, just
-  # built for aarch64-linux instead of x86_64-linux. Architecture is handled
-  # by mkNixos importing nixpkgs with the host's `system`, so nothing extra
-  # is needed here for ARM.
+  # The Home Manager module set of the standalone `linux-private`
+  # configuration: AI tools + private agenix secrets.
   privateModules = fullModules ++ [
     ../profiles/ai.nix
     ../profiles/private.nix
@@ -331,14 +327,6 @@ let
   };
 
   nixosHosts = {
-    utm-vm = {
-      system = "aarch64-linux";
-      secretsMachine = "utm-vm";
-      hostModule = ../hosts/utm-vm;
-      # Match the `linux-private` standalone profile (AI tools + private
-      # secrets) so the VM is a full private workstation on ARM.
-      homeModules = privateModules;
-    };
     ec2-x86-vm = {
       system = "x86_64-linux";
       # No secretsMachine: this host does not import profiles/private.nix. If

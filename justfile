@@ -17,11 +17,8 @@ switch-darwin target="mbp":
     nh darwin switch . -H {{target}}
     uid="$(id -u "$(stat -f%Su /dev/console)")"; svc="gui/$uid/org.nix-community.home.activate-agenix"; launchctl kickstart -k "$svc" 2>/dev/null || sudo -n launchctl kickstart -k "$svc" 2>/dev/null || true
 
-# The NixOS targets are on-box switches: run them from a clone of this repo on
-# the VM / instance itself.
-switch-utm-vm:
-    sudo nixos-rebuild switch --flake .#utm-vm
-
+# The NixOS target is an on-box switch: run it from a clone of this repo on the
+# instance itself.
 switch-ec2-x86-vm:
     sudo nixos-rebuild switch --flake .#ec2-x86-vm
 

@@ -35,14 +35,12 @@ let
   machines = import ./secrets-machines.nix;
   mbp = machines.mbp.publicKey;
   dev-vm = machines.dev-vm.publicKey;
-  utm-vm = machines.utm-vm.publicKey;
   openclaw-hetzner = machines.openclaw-hetzner.publicKey;
 
   # The personal-workstation recipient set shared by most secrets below.
   workstations = [
     mbp
     dev-vm
-    utm-vm
   ];
 in
 {

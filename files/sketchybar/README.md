@@ -445,7 +445,7 @@ Regression checks: `bash scripts/check-timemachine.sh`,
   `modules/darwin/homebrew.nix`. Both calendar rows open the GUI using its
   bundle ID `com.fabriceleyne.theclock`.
 - **`Hack Nerd Font`** — used for icons. Installed via Nix (`nerd-fonts.hack` in
-  `modules/darwin/packages.nix`, and `modules/nixos/desktop.nix`). The Homebrew
+  `modules/darwin/packages.nix`). The Homebrew
   `font-hack-nerd-font` cask was removed in favor of the Nix package.
 - **`aerospace`** — on the wrapper's `PATH` via `programs.sketchybar.extraPackages`
   (in `modules/home/sketchybar.nix`), used by `items/spaces.lua` for the

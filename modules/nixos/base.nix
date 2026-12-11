@@ -6,8 +6,7 @@
 
 {
   # Generic settings shared by every NixOS machine (VM or physical). Anything
-  # here should make sense on a headless box too — desktop bits live in
-  # desktop.nix, guest/VM bits in qemu-guest.nix.
+  # here should make sense on a headless box too.
 
   # Flakes everywhere. This was missing from the Calamares-generated config and
   # is required for `nixos-rebuild --flake`.
