@@ -233,24 +233,6 @@ in
     fi
   '';
 
-  # One-time migration from the per-file async-bash links to a directory
-  # link: Home Manager would keep the old links (their paths still exist in
-  # the new generation) and then refuse to replace the real directory. Remove
-  # it first, but only when it holds nothing except Home Manager links.
-  # Delete this block once every host with this profile has switched past
-  # it (mbp, the dev VM, OpenClaw).
-  home.activation.migrateAsyncBashExtension = lib.hm.dag.entryBefore [ "checkLinkTargets" ] ''
-    asyncBashDir="$HOME/.pi/agent/extensions/async-bash"
-    if [ -d "$asyncBashDir" ] && [ ! -L "$asyncBashDir" ]; then
-      if [ -z "$(${pkgs.findutils}/bin/find "$asyncBashDir" -mindepth 1 \
-          \( ! -type l -o ! -lname '/nix/store/*-home-manager-files/*' \) -print -quit)" ]; then
-        run ${pkgs.coreutils}/bin/rm -r $VERBOSE_ARG "$asyncBashDir"
-      else
-        warnEcho "$asyncBashDir holds files Home Manager does not manage; move them away so it can be replaced by a link"
-      fi
-    fi
-  '';
-
   home.activation.installMinimalWebExtension = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     minimalWebTarget="$HOME/.pi/agent/extensions/minimal-web"
 

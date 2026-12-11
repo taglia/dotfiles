@@ -255,6 +255,12 @@ let
       modules = fullModules ++ [
         ../profiles/private.nix
         ../profiles/ai.nix
+        # The host runs a system-wide `ollama serve` (signed in to ollama.com,
+        # used by the OpenClaw gateway for its :cloud models) on
+        # 127.0.0.1:11434, so the AI profile's per-user service could never
+        # bind the port and failed on every switch. Pi's local `ollama`
+        # provider reaches the system daemon on the same address.
+        ({ lib, ... }: { services.ollama.enable = lib.mkForce false; })
       ];
     };
 
