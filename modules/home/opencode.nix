@@ -15,6 +15,9 @@ let
     "glm-5.2"
     "glm-5.3"
     "kimi-k3"
+    "glm-5.4"
+    "kimi-k3.1-pro"
+    "deepseek-v4.1-flash"
   ];
 
   mkOllamaModel =

@@ -14,7 +14,7 @@
 {
   # Default large/small model pair used by every tool.
   defaultModels = {
-    large = "glm-5.2";
+    large = "glm-5.4";
     small = "minimax-m3";
   };
 
@@ -23,7 +23,9 @@
     baseUrl = "https://ollama.com/v1";
     # `context` is the model's context window in tokens; `attachments` marks
     # image-capable models; `cost` is USD per 1M tokens where Ollama Cloud
-    # publishes one. Rates: https://ollama.com/pricing (checked 2026-09-14).
+    # publishes one. Rates: https://ollama.com/pricing (checked 2026-09-14;
+    # glm-5.4, kimi-k3.1-pro and deepseek-v4.1-flash checked 2026-12-11, with
+    # their context windows and image support from Ollama's /api/show).
     # cacheWrite = 0 means no separately published cache-write charge.
     models = {
       "glm-5.2" = {
@@ -43,6 +45,28 @@
           input = 1.4;
           output = 4.4;
           cacheRead = 0.26;
+          cacheWrite = 0;
+        };
+      };
+      "glm-5.4" = {
+        name = "GLM-5.4 (Ollama Cloud)";
+        context = 1048576;
+        attachments = true;
+        cost = {
+          input = 1.4;
+          output = 4.4;
+          cacheRead = 0.26;
+          cacheWrite = 0;
+        };
+      };
+      "kimi-k3.1-pro" = {
+        name = "Kimi K3.1 Pro (Ollama Cloud)";
+        context = 1048576;
+        attachments = true;
+        cost = {
+          input = 2;
+          output = 10;
+          cacheRead = 0.2;
           cacheWrite = 0;
         };
       };
@@ -76,6 +100,18 @@
           input = 0.66;
           output = 1.98;
           cacheRead = 0.022;
+          cacheWrite = 0;
+        };
+      };
+      "deepseek-v4.1-flash" = {
+        name = "DeepSeek V4.1 Flash (Ollama Cloud)";
+        context = 1048576;
+        attachments = true;
+        # Off-peak base rates, as for deepseek-v4-pro: peak rates are double.
+        cost = {
+          input = 0.15;
+          output = 0.6;
+          cacheRead = 0.003;
           cacheWrite = 0;
         };
       };

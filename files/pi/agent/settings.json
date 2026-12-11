@@ -1,5 +1,5 @@
 {
-  "defaultModel": "glm-5.2",
+  "defaultModel": "glm-5.4",
   "defaultProvider": "ollama-cloud",
   "defaultThinkingLevel": "medium",
   "npmCommand": ["pi-npm"],
