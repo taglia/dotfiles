@@ -14,6 +14,7 @@
       ./keymaps.nix
       ./plugins/misc.nix
       ./settings.nix
+      ./undo.nix
       ./plugins/undotree.nix
       ./plugins/treesitter.nix
       ./plugins/snacks.nix

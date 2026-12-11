@@ -106,8 +106,8 @@
       eob = " ";
     };
 
-    # Persistent undo
-    undofile = true;
+    # In-session undo depth. Persistent undo (undofile) is opt-in per file,
+    # see undo.nix.
     undolevels = 100000;
     undoreload = 100000;
 
