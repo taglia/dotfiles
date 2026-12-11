@@ -95,6 +95,20 @@
             gap = 1;
             padding = 1;
           }
+          # Persistent undo is opt-in per file (see ../undo.nix).
+          {
+            align = "center";
+            padding = 1;
+            text = [
+              {
+                __unkeyed-1 = ''
+                  Undo files are off (history lasts only until you quit)
+                  :UndoPersist  keep undo history for the current file only
+                  :UndoForget   stop, and delete the current file's history'';
+                hl = "Comment";
+              }
+            ];
+          }
           {
             __raw = ''
               function()

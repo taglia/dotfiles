@@ -1,20 +1,29 @@
-# Persistent undo is off by default and opt-in per file.
+# Keep edited text from outliving the Neovim session.
 #
-# An undo file holds the full text of every edit, so a global `undofile`
-# leaves plaintext copies of anything edited in Neovim, including secrets
-# opened through `agenix -e` (their temporary paths got undo files of their
-# own). Instead:
+# Persistent undo is off by default and opt-in per file. An undo file holds
+# the full text of every edit, so a global `undofile` left plaintext copies
+# of anything edited in Neovim, including secrets opened through
+# `agenix -e` (their temporary paths got undo files of their own):
 #
 #   :UndoPersist  keep undo history for the current file across sessions
 #                 (written on the next :w); remembered in
 #                 stdpath("state")/undo-allow, one resolved path per line.
 #   :UndoForget   stop doing so, and delete the file's existing undo file.
 #
-# Opt-in is refused for sensitive locations: temporary directories (where
-# agenix and other tools put decrypted files), agenix's runtime and
-# consumer directories, ~/.ssh, ~/.gnupg, ~/.config/age and *.age files.
-# The check runs again on every read, so a listed path that later becomes
-# sensitive (e.g. through a symlink) still gets no undo file.
+# Paths are classified when a buffer is read (after resolving symlinks):
+#
+#   secret     *.age files, agenix's runtime and consumer directories,
+#              ~/.ssh, ~/.gnupg and ~/.config/age.
+#   temporary  temporary directories, where agenix and other tools put
+#              decrypted copies for editing.
+#
+# Both are sensitive: opt-in is refused for them, and the check is repeated
+# on every read, so a listed path that later becomes sensitive (e.g. through
+# a symlink) still gets no undo file. Opening a sensitive file also stops
+# the session from writing ShaDa (registers, command and search history) on
+# exit. Opening a secret file additionally keeps yanks out of the system
+# clipboard for the rest of the session; pasting from the terminal still
+# works.
 {
   opts.undofile = false;
 
@@ -27,33 +36,44 @@
         return vim.uv.fs_realpath(path) or vim.fn.fnamemodify(path, ":p")
       end
 
-      local sensitive_prefixes = {
+      local secret_prefixes = {
+        home .. "/.ssh/",
+        home .. "/.gnupg/",
+        home .. "/.config/age/",
+        home .. "/.local/share/agenix/",
+        home .. "/.local/share/agenix.d/",
+      }
+      local temporary_prefixes = {
         "/tmp/",
         "/private/tmp/",
         "/var/folders/",
         "/private/var/folders/",
         "/run/user/",
         "/dev/shm/",
-        home .. "/.ssh/",
-        home .. "/.gnupg/",
-        home .. "/.config/age/",
-        home .. "/.local/share/agenix/",
       }
       if vim.env.TMPDIR and vim.env.TMPDIR ~= "" then
         local tmp = realpath(vim.env.TMPDIR):gsub("/*$", "/")
-        table.insert(sensitive_prefixes, tmp)
+        table.insert(temporary_prefixes, tmp)
       end
 
-      local function is_sensitive(path)
-        if path:match("%.age$") then
-          return true
-        end
-        for _, prefix in ipairs(sensitive_prefixes) do
+      local function has_prefix(path, prefixes)
+        for _, prefix in ipairs(prefixes) do
           if path:sub(1, #prefix) == prefix then
             return true
           end
         end
         return false
+      end
+
+      local function is_secret(path)
+        return path:match("%.age$") ~= nil
+          or path:match("/agenix/") ~= nil
+          or path:match("/agenix%.d/") ~= nil
+          or has_prefix(path, secret_prefixes)
+      end
+
+      local function is_sensitive(path)
+        return is_secret(path) or has_prefix(path, temporary_prefixes)
       end
 
       local function read_list()
@@ -86,7 +106,12 @@
         group = vim.api.nvim_create_augroup("undo_allowlist", { clear = true }),
         callback = function(args)
           local path = realpath(args.match)
-          if read_list()[path] and not is_sensitive(path) then
+          if is_secret(path) then
+            vim.o.clipboard = ""
+          end
+          if is_sensitive(path) then
+            vim.o.shada = ""
+          elseif read_list()[path] then
             vim.bo[args.buf].undofile = true
           end
         end,
