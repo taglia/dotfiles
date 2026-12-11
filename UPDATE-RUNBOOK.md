@@ -18,11 +18,13 @@ refuses to run as anyone but the Homebrew admin, and runs `brew update` first.
    just check
    ```
 
-2. Activate the verified configuration. This also activates the pinned
-   Homebrew client and Rootshell tap:
+2. Commit and push the verified lock as the daily user, then pull it into
+   the admin user's clone and activate it there (only the admin user can
+   switch; its clone pulls from the Gitea remote). This also activates the
+   pinned Homebrew client and Rootshell tap:
 
    ```bash
-   just switch-darwin
+   just switch-darwin        # as the admin user, after git pull
    ```
 
 3. Preview, then apply routine Homebrew and App Store updates. Homebrew runs

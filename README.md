@@ -64,7 +64,7 @@ cd ~/dotfiles
 git config core.hooksPath .githooks
 ```
 
-The last line enables the repo hooks (`.githooks/pre-commit` blocks committing the machine-local `identity.nix`). `core.hooksPath` is a local-only git setting, so it must be set per clone; `scripts/bootstrap_and_switch.sh` does this automatically, but the nix-darwin path does not.
+The last line enables the repo hooks: `.githooks/pre-commit` blocks committing the machine-local `identity.nix` and runs the same lint and test steps as CI on the files a commit touches. `core.hooksPath` is a local-only git setting, so it must be set per clone; `scripts/bootstrap_and_switch.sh` does this automatically, but the nix-darwin path does not.
 
 ## 4) Pick a target
 
@@ -93,7 +93,7 @@ There is also one NixOS host:
 Each target always includes the base profile. The Linux or macOS profile is selected from the target system in `lib/hosts.nix`, and the `ai` / `private` suffixes add those extra profile layers.
 
 Eternal Terminal (`et`) is a system package, not part of the Home Manager
-targets: nix-darwin installs the client on `mbp`, the NixOS hosts get it from
+targets: nix-darwin installs the client on `mbp`, the NixOS host gets it from
 `services.eternal-terminal`, and Debian hosts use the upstream apt package, so
 the `etterminal` a client starts always matches the running `etserver` (see
 `modules/darwin/packages.nix`).
@@ -237,7 +237,7 @@ nix shell --inputs-from . nixpkgs#python3 --command python3 -B -m unittest disco
 
 - OpenCode and its provider adapter come from the flake-pinned Nix package. Automatic updates, external plugins, external skills, LSP downloads, and project-local OpenCode configuration are disabled.
 - Home Manager links the complete `~/.config/opencode` directory to the read-only Nix store. This also prevents OpenCode from implicitly installing `@opencode-ai/plugin` into that directory.
-- The provider allowlist contains only Ollama Cloud. Its API key is read directly from the file named by `OLLAMA_API_KEY_FILE`; plaintext is not placed in the Nix store or exported to agent subprocesses.
+- The provider allowlist (`enabled_providers`) contains Ollama Cloud, OpenAI and Anthropic. Ollama Cloud's API key is read directly from the file named by `OLLAMA_API_KEY_FILE`; plaintext is not placed in the Nix store or exported to agent subprocesses. OpenAI and Anthropic authenticate through `/connect`, which keeps their tokens in `~/.local/share/opencode/auth.json`, outside the Nix-managed config.
 - Built-in web search uses Exa and built-in web fetch connects directly to the requested URL. Both require tool approval and neither installs a local plugin or MCP server.
 - Keep OpenCode sessions and other runtime state under `~/.local/share/opencode` unmanaged.
 

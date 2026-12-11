@@ -113,7 +113,7 @@ routes through `network.credentials`:
 | Route | Upstream | Authorization header value |
 | --- | --- | --- |
 | `ollama_cloud` | `https://ollama.com/v1` | `Bearer {}` |
-| `kagi` | `https://kagi.com/api/v1` | `Bot {}` |
+| `kagi` | `https://kagi.com/api/v1` | `Bearer {}` |
 
 - Use `file://` credential references to the correct host-specific agenix paths.
   Generate paths only, never read secret contents during Nix evaluation.

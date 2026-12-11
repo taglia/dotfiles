@@ -30,7 +30,7 @@ cost/capability notes keyed by exact model ID (global only, no project discovery
 
 ```json
 {
-  "ollama-cloud/glm-5.2": "Subscription: suitable for routine inspection; prefer before metered premium models."
+  "ollama-cloud/glm-5.4": "Subscription: suitable for routine inspection; prefer before metered premium models."
 }
 ```
 
