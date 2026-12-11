@@ -303,7 +303,7 @@ export async function runWebSearch(
     response = await fetch(url, {
       method: "POST",
       headers: {
-        Authorization: `Bot ${key}`,
+        Authorization: `Bearer ${key}`,
         Accept: "application/json",
         "Content-Type": "application/json",
         "User-Agent": getUserAgent(),
@@ -382,7 +382,7 @@ async function runKagiExtract(
     response = await fetch(endpoint, {
       method: "POST",
       headers: {
-        Authorization: `Bot ${key}`,
+        Authorization: `Bearer ${key}`,
         Accept: "application/json",
         "Content-Type": "application/json",
         "User-Agent": getUserAgent(),

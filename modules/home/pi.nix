@@ -198,17 +198,11 @@ let
 
     # async-bash: run long-running shell commands in background subprocesses
     # with LLM-driven health monitoring. No npm deps (Node built-ins +
-    # pi-provided packages only), so plain symlinks suffice — no
-    # minimal-web-style activation script needed.
-    ".pi/agent/extensions/async-bash/index.ts" = ../../files/pi/agent/extensions/async-bash/index.ts;
-    ".pi/agent/extensions/async-bash/registry.ts" =
-      ../../files/pi/agent/extensions/async-bash/registry.ts;
-    ".pi/agent/extensions/async-bash/monitor.ts" =
-      ../../files/pi/agent/extensions/async-bash/monitor.ts;
-    ".pi/agent/extensions/async-bash/tools.ts" = ../../files/pi/agent/extensions/async-bash/tools.ts;
-    ".pi/agent/extensions/async-bash/package.json" =
-      ../../files/pi/agent/extensions/async-bash/package.json;
-    ".pi/agent/extensions/async-bash/README.md" = ../../files/pi/agent/extensions/async-bash/README.md;
+    # pi-provided packages only), so a plain symlink suffices — no
+    # minimal-web-style activation script needed. Linked as one directory,
+    # like agent-async: Pi loads index.ts from its resolved store path, so
+    # per-file links (each its own store path) left './registry' unresolvable.
+    ".pi/agent/extensions/async-bash" = ../../files/pi/agent/extensions/async-bash;
   };
 in
 {
@@ -233,6 +227,24 @@ in
       $DRY_RUN_CMD ${pkgs.coreutils}/bin/rm -f $VERBOSE_ARG "$pi_settings"
       $DRY_RUN_CMD ${pkgs.coreutils}/bin/install -m 644 $VERBOSE_ARG \
         ${settingsSource} "$pi_settings"
+    fi
+  '';
+
+  # One-time migration from the per-file async-bash links to a directory
+  # link: Home Manager would keep the old links (their paths still exist in
+  # the new generation) and then refuse to replace the real directory. Remove
+  # it first, but only when it holds nothing except Home Manager links.
+  # Delete this block once every host with this profile has switched past
+  # it (mbp, the dev VM, OpenClaw).
+  home.activation.migrateAsyncBashExtension = lib.hm.dag.entryBefore [ "checkLinkTargets" ] ''
+    asyncBashDir="$HOME/.pi/agent/extensions/async-bash"
+    if [ -d "$asyncBashDir" ] && [ ! -L "$asyncBashDir" ]; then
+      if [ -z "$(${pkgs.findutils}/bin/find "$asyncBashDir" -mindepth 1 \
+          \( ! -type l -o ! -lname '/nix/store/*-home-manager-files/*' \) -print -quit)" ]; then
+        run ${pkgs.coreutils}/bin/rm -r $VERBOSE_ARG "$asyncBashDir"
+      else
+        warnEcho "$asyncBashDir holds files Home Manager does not manage; move them away so it can be replaced by a link"
+      fi
     fi
   '';
 
