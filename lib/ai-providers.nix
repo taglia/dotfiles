@@ -127,44 +127,4 @@
       };
     };
   };
-
-  # Listed rates: https://opencode.ai/docs/zen/ (checked 2026-09-14).
-  # These three legacy models are marked deprecated by Zen; retaining their
-  # metadata does not enable them in any consumer. No separate cache-write fee.
-  opencodeZen = {
-    name = "OpenCode Zen";
-    baseUrl = "https://opencode.ai/zen/v1";
-    models = {
-      "glm-5" = {
-        name = "GLM-5 (OpenCode Zen)";
-        context = 204800;
-        cost = {
-          input = 1;
-          output = 3.2;
-          cacheRead = 0.2;
-          cacheWrite = 0;
-        };
-      };
-      "kimi-k2.5" = {
-        name = "Kimi K2.5 (OpenCode Zen)";
-        context = 262144;
-        cost = {
-          input = 0.6;
-          output = 3;
-          cacheRead = 0.1;
-          cacheWrite = 0;
-        };
-      };
-      "minimax-m2.5" = {
-        name = "MiniMax M2.5 (OpenCode Zen)";
-        context = 204800;
-        cost = {
-          input = 0.3;
-          output = 1.2;
-          cacheRead = 0.06;
-          cacheWrite = 0;
-        };
-      };
-    };
-  };
 }

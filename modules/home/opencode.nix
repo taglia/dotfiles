@@ -56,15 +56,13 @@ let
     model = "ollama-cloud/${defaultModels.large}";
     small_model = "ollama-cloud/${defaultModels.small}";
     # ollama-cloud is credentialled via the agenix file token below. The
-    # others (openai, opencode, anthropic, openrouter) authenticate through
-    # /connect, which stores tokens in ~/.local/share/opencode/auth.json
-    # outside the immutable Nix-managed config directory.
+    # others (openai, anthropic) authenticate through /connect, which stores
+    # tokens in ~/.local/share/opencode/auth.json outside the immutable
+    # Nix-managed config directory.
     enabled_providers = [
       "ollama-cloud"
       "openai"
-      "opencode"
       "anthropic"
-      "openrouter"
     ];
 
     provider.ollama-cloud = {
