@@ -2,7 +2,7 @@
 #
 # Each entry maps an .age file (payloads live under secrets/) to:
 #
-#   publicKeys  SSH recipients allowed to decrypt the secret, from
+#   publicKeys  Post-quantum age recipients allowed to decrypt the secret, from
 #               secrets-machines.nix. This is where machine authorization
 #               lives: only a machine holding one of the matching private
 #               keys (the identity paths in secrets-machines.nix) can decrypt

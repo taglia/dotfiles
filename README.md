@@ -295,23 +295,28 @@ private key locations), and `agenix-rules.nix` declares the secrets - each entry
 maps an encrypted payload under `secrets/` to the machines allowed to decrypt
 it (`publicKeys`) and, optionally, an `envVarFile` environment variable for
 the decrypted file path. Commit only encrypted `.age` files, `agenix-rules.nix` and
-`secrets-machines.nix`, never private SSH keys or plaintext secrets. (When
+`secrets-machines.nix`, never private keys or plaintext secrets. (When
 bootstrapping a fresh fork with no secrets yet, `agenix-rules.nix` can simply be
 `{ }` until the first secret is needed.)
 
-This repo uses SSH keys as agenix identities. Prefer a machine-specific SSH key per machine; if available, use an `ed25519` key over RSA.
+Each machine decrypts with its own post-quantum age key (hybrid ML-KEM-768 +
+X25519, `age1pq1...` recipients), kept at `~/.config/age/key.txt`. SSH keys
+are no longer used: age 1.4 warns on every classic recipient, and future age
+releases will refuse to encrypt to them. age also refuses to mix post-quantum
+and classic recipients in one file, so every recipient of a secret must have
+a post-quantum key before that secret can be encrypted.
 
-Check which public keys exist:
+Generate a machine's key once, on that machine (age 1.3 or later):
 
 ```bash
-find ~/.ssh -maxdepth 1 -name '*.pub' -print | sort
+umask 077
+mkdir -p ~/.config/age
+age-keygen -pq -o ~/.config/age/key.txt
+age-keygen -y ~/.config/age/key.txt > ~/.config/age/key.pub
 ```
 
-Inspect the public key type before choosing one:
-
-```bash
-awk '{print $1, FILENAME}' ~/.ssh/*.pub
-```
+The private key never leaves the machine; only `key.pub` (about 2 KB) is
+copied into `secrets-machines.nix`.
 
 ### Adding a machine
 
@@ -319,21 +324,24 @@ Machines are declared once in `secrets-machines.nix`:
 
 ```nix
 mbp = {
-  publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI...";
-  identity = "/Users/taglia/.ssh/id_ed25519";
+  publicKey = "age1pq1...";
+  identity = "/Users/taglia/.config/age/key.txt";
 };
 ```
 
 `publicKey` is the age recipient referenced from `agenix-rules.nix`; `identity` is the absolute path of the matching private key on that machine. The identity may live anywhere on the filesystem (including outside the user's home, e.g. a machine-level key), as long as it is readable by the user running Home Manager activation. Use machine-specific names such as `mbp`, `linux_workstation`, or `server_name`; avoid a generic personal name for machine recipients.
 
-At activation, `profiles/private.nix` passes every declared identity to agenix, which silently skips the ones not present on the local machine - so each machine automatically decrypts with its own key, with no key paths hardcoded per profile. A key that exists on a machine but is not a recipient for a given secret is ignored without error (and never triggers a passphrase prompt, because age matches the recipient's public key before touching the private key). This activation-time behavior is distinct from the `agenix` CLI below, where you always pass an identity explicitly with `-i`.
+At activation, `profiles/private.nix` passes every declared identity to agenix, which silently skips the ones not present on the local machine - so each machine automatically decrypts with its own key, with no key paths hardcoded per profile. A key that exists on a machine but is not a recipient for a given secret is ignored without error This activation-time behavior is distinct from the `agenix` CLI below, which only looks for SSH keys by default, so decrypting with it needs `-i ~/.config/age/key.txt`.
 
 ### Adding a secret
 
 The updated agenix CLI discovers `agenix-rules.nix` automatically, including
 from subdirectories. Secret paths are relative to the rules file's directory.
-Use `agenix --check` to verify encrypted SSH recipients without decrypting or
-rewriting secrets. No `RULES` or `AGENIX_RULES` override is needed in this repo.
+No `RULES` or `AGENIX_RULES` override is needed in this repo. `agenix --check`
+only understands SSH recipients and reports every post-quantum file as
+unverifiable; to see a file's recipients without decrypting it, list its
+stanzas with `grep -a '^-> ' secrets/<name>.age` (one `mlkem768x25519` line
+per recipient).
 
 1. Add one entry to `agenix-rules.nix`:
 
@@ -348,18 +356,21 @@ rewriting secrets. No `RULES` or `AGENIX_RULES` override is needed in this repo.
    matching private key can decrypt the payload. `envVarFile` is optional; see
    "Consuming a secret" below.
 
-2. Encrypt the payload from the repo root using the matching private key:
+2. Encrypt the payload from the repo root. Encrypting needs only the
+   recipients' public keys, so piping the value in works for any secret,
+   including ones this machine cannot decrypt. For a single value, read it
+   without echoing it or leaving it in shell history (fish):
 
-   ```bash
-   mkdir -p secrets
-   agenix -e secrets/example-api-token.age -i ~/.ssh/id_ed25519
+   ```fish
+   read -s -P 'Token: ' v; printf '%s' $v | agenix -e secrets/example-api-token.age; set -e v
    ```
 
-   The `-i` flag is a CLI-only detail: it tells `agenix` which private key to use for this manual encryption/decryption and accepts any path. It has no effect on which identities are used later at activation (those come from `secrets-machines.nix`, see "Adding a machine"). For an API token the editor buffer contains the raw token (or an env-file style `EXAMPLE_API_TOKEN=...` line if a service expects an env file); for a binary file, pipe it in instead of opening an editor:
-
-   ```bash
-   agenix -e secrets/example.age < ./example.bin
-   ```
+   For a binary file, `agenix -e secrets/example.age < ./example.bin`. To edit
+   an existing multi-line secret in Neovim, `agenix -e secrets/<name>.age -i
+   ~/.config/age/key.txt` (the Neovim config keeps no undo, ShaDa or
+   clipboard copy of `*.age` edits). Re-encrypting an unchanged secret to new
+   recipients needs `EDITOR=: agenix -e ...`; plain `-e` skips files whose
+   content did not change.
 
 3. Rebuild (`darwin-rebuild switch --flake .#mbp` or `just switch-home mbp-home`).
 
@@ -394,13 +405,18 @@ at `agenix.d`; it is the private generation directory, while
 
 ### Rotating recipients
 
-If recipient keys change, re-encrypt existing secrets (the agenix CLI reads the recipient lists from `agenix-rules.nix`):
+If recipient keys change, re-encrypt each affected secret (the agenix CLI reads
+the recipient lists from `agenix-rules.nix`). `agenix -r -i ~/.config/age/key.txt`
+rekeys every secret, but stops at the first one this machine cannot decrypt
+(no machine is a recipient of everything here), so rekey file by file instead:
 
-```bash
-agenix -r -i ~/.ssh/id_ed25519
+```fish
+EDITOR=: agenix -e secrets/<name>.age -i ~/.config/age/key.txt
 ```
 
-Trade-off to keep in mind: this repo standardizes on SSH keys as age identities (see above) because every machine already has one, but it does mean SSH access and secret decryption share the same credential lifecycle. Keep the keys machine-specific and not broadly reused; rotate the corresponding recipient in `agenix-rules.nix` whenever a machine's key changes.
+When a machine is retired or its key may be exposed, rotate the secrets'
+values as well: re-encrypting does not protect the older ciphertexts already
+in git history.
 
 ## Automation scripts
 

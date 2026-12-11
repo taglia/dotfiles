@@ -82,6 +82,18 @@ channel inside a weekly update without the user's go-ahead.
   substitution against the new code. Disabling the feature
   (`plugins.snacks.settings.image.enabled = false`) is the fallback that needs
   no patch.
+- **agenix post-quantum support** (`secrets-machines.nix`, README "Secrets"):
+  the secrets use post-quantum age keys (`age1pq1...`, `~/.config/age/key.txt`
+  per machine) with the agenix CLI and modules unchanged; age does all the
+  work. Upstream first-class support is
+  [ryantm/agenix#468](https://github.com/ryantm/agenix/pull/468) (stacked on
+  #464). Once it is merged and locked, read what it changed and consider:
+  its `age.key.*` options (automatic key generation; the default Home Manager
+  path matches ours), its PQ-aware `agenix --check` (then restore the
+  `--check` advice in the README), `agenix -r [FILE...]` for selective
+  rekeying (replacing the README's `EDITOR=: agenix -e` workaround) and
+  `age.requirePostQuantum`. Its eval-time warning for SSH-only
+  `identityPaths` should not fire here.
 - **markdown-table-wrap.nvim is a stopgap** (`modules/home/vim/plugins/misc.nix`):
   it wraps cells of markdown tables wider than the window because
   render-markdown.nvim cannot reflow them. If render-markdown gains native
