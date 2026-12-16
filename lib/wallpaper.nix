@@ -1,11 +1,11 @@
-# Shared wallpaper machinery for macOS. modules/darwin/desktop.nix (random
-# pick on every `darwin-rebuild switch`, plus a LaunchAgent that re-applies
-# the pinned image on display changes) and modules/home/darwin-apps.nix (the
-# `wallpaper-switch` user command) used to carry parallel copies of the picker
-# and the state-file protocol; both now come from here. The state file pins
-# the chosen path so the LaunchAgent can re-apply the *same* image without
-# re-picking. The wallpaper directory is intentionally not a Nix path so
-# paid/private images never enter the store or the public repository.
+# Shared wallpaper machinery for macOS. modules/darwin/desktop.nix (a
+# LaunchAgent that re-applies the pinned image on display changes) and
+# modules/home/darwin-apps.nix (the `wallpaper-switch` user command, run
+# manually; switching does not pick a wallpaper) share the state-file
+# protocol defined here. The state file pins the chosen path so the
+# LaunchAgent can re-apply the *same* image without re-picking. The wallpaper
+# directory is intentionally not a Nix path so paid/private images never
+# enter the store or the public repository.
 rec {
   # All paths are relative to the user's home directory; each consumer
   # resolves them against its own notion of the user (runtime $HOME for the
@@ -17,10 +17,10 @@ rec {
   # Set the desktop wallpaper. With an argument, apply that image; without
   # one, pick a random image from the wallpaper directory (excluding the
   # current one). In both cases the chosen path is pinned to the state file.
-  # Tool paths are absolute because the system activation script invokes this
-  # with a minimal PATH; `desktoppr` sets all attached screens when given a
-  # single file path, which AppleScript's `tell every desktop` does not do
-  # reliably for external displays.
+  # Tool paths are absolute so the script works under a minimal PATH.
+  # `desktoppr` sets all attached screens when given a single file path,
+  # which AppleScript's `tell every desktop` does not do reliably for
+  # external displays.
   mkSwitchScript =
     pkgs:
     pkgs.writeShellScriptBin "wallpaper-switch" ''

@@ -1,32 +1,28 @@
 {
-  lib,
   pkgs,
   user,
   ...
 }:
 
 let
-  # Shared with the `wallpaper-switch` user command in
-  # modules/home/darwin-apps.nix; lib/wallpaper.nix owns the picker script
-  # and the state-file protocol. The state file pins the chosen wallpaper so
-  # the LaunchAgent can re-apply the *same* image to hot-plugged displays
-  # without re-picking a random one. It lives under the user's state dir,
-  # never in the Nix store, so private/paid images stay out of the store and
-  # the repo.
+  # lib/wallpaper.nix owns the state-file protocol shared with the
+  # `wallpaper-switch` user command (modules/home/darwin-apps.nix), which is
+  # run manually; switching does not pick a wallpaper. The state file pins
+  # the chosen wallpaper so the LaunchAgent can re-apply the *same* image to
+  # hot-plugged displays without re-picking a random one. It lives under the
+  # user's state dir, never in the Nix store, so private/paid images stay out
+  # of the store and the repo.
   wallpaperLib = import ../../lib/wallpaper.nix;
-  wallpaperSwitch = wallpaperLib.mkSwitchScript pkgs;
-  wallpaperDir = "/Users/${user.username}/${wallpaperLib.wallpaperDirRel}";
   stateDir = "/Users/${user.username}/${wallpaperLib.stateDirRel}";
   stateFile = "/Users/${user.username}/${wallpaperLib.stateFileRel}";
   logFile = "${stateDir}/wallpaper.log";
 
   # Reads the pinned wallpaper path and applies it to every currently
-  # attached display via `desktoppr`. Shared by the activation script (run
-  # as the user through `launchctl asuser`) and the LaunchAgent below (which
-  # already runs as the user), so a freshly connected external monitor gets
-  # the same image as the built-in panel. `desktoppr` sets all screens when
-  # given a single file path; unlike AppleScript's `tell every desktop` it
-  # reliably reaches external displays.
+  # attached display via `desktoppr`. Run by the LaunchAgent below (as the
+  # user), so a freshly connected external monitor gets the same image as the
+  # built-in panel. `desktoppr` sets all screens when given a single file
+  # path; unlike AppleScript's `tell every desktop` it reliably reaches
+  # external displays.
   applyWallpaper = pkgs.writeShellScript "wallpaper-apply" ''
     set -eu
     if [ -f "${stateFile}" ]; then
@@ -135,27 +131,11 @@ in
   # Takes effect after logout.
   system.defaults.spaces.spans-displays = false;
 
-  # Pick a random private local wallpaper on every `darwin-rebuild switch`
-  # (excluding the current one), pin its path to the state file, and apply it
-  # to all displays — all via the shared switcher script, run as the user.
-  # The random pick happens only here (on switch); the LaunchAgent below
-  # re-applies the *pinned* path on display changes without re-picking. A
-  # wallpaper failure must not abort the system switch, hence the warning
-  # fallback.
-  system.activationScripts.postActivation.text = lib.mkAfter ''
-    if [ -d "${wallpaperDir}" ]; then
-      echo >&2 "setting random wallpaper"
-      launchctl asuser "$(id -u -- ${user.username})" sudo --user=${user.username} -- \
-        ${wallpaperSwitch}/bin/wallpaper-switch \
-        || echo >&2 "warning: wallpaper-switch failed"
-    fi
-  '';
-
   # Re-apply the pinned wallpaper when the display configuration changes
   # (e.g. docking an external monitor) and at login. This is the fix for the
   # external-monitor gap: macOS gives a hot-plugged display its own Space with
-  # the default wallpaper, and the one-shot activation script above never
-  # re-runs, so the external stayed on the system default.
+  # the default wallpaper, which would otherwise stay until the next manual
+  # `wallpaper-switch`.
   #
   # No background process is left running: launchd keeps the job *loaded*
   # (just a plist, no process) and only spawns `applyWallpaper` momentarily
