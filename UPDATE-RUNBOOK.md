@@ -99,7 +99,7 @@ wait for the next weekly run.
    (`arduino-ide` via electron-updater and `mouseless@preview` via Sparkle, as
    of November 2026; the fix for those is an upstream cask change, after which
    they fall under the weekly step). Apps that only notify about updates and
-   send you to a download page, such as balenaEtcher, are not in this class.
+   send you to a download page, such as Etcher, are not in this class.
 
 2. Upgrade only the selected casks that still need Homebrew to update them:
 
