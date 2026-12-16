@@ -37,6 +37,7 @@ return function(network)
 
   local script = utils.config_dir() .. "/helpers/vpn-status.sh"
   local pending = false
+  local last_connected = nil
   local function update()
     if pending then
       return
@@ -68,6 +69,16 @@ return function(network)
       for i, row in ipairs(rows) do
         row:set({ label = { string = details[i] or "" }, drawing = details[i] ~= nil })
       end
+      -- This item has width 0 and overlays the network item, and SketchyBar
+      -- does not always repaint its area when the label changes: the bar
+      -- kept showing the red open lock for over ten minutes after the
+      -- state had switched to connected, through hovers, until a forced
+      -- redraw (observed 2026-12-16). Force one on every state change (not
+      -- on the first probe at startup).
+      if last_connected ~= nil and last_connected ~= connected then
+        SBAR.exec("sketchybar --update")
+      end
+      last_connected = connected
     end)
   end
 

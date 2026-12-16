@@ -14,7 +14,12 @@ set -u
 
 script_dir="$(cd -- "$(dirname -- "$0")" && pwd)"
 
-connected_name="$(scutil --nc list 2>/dev/null | awk -F'"' '/\(Connected\)/ {print $2; exit}')"
+# Take the first connected service, with its display name and its type. Match
+# Tailscale on the type (io.tailscale.ipn, or io.tailscale.ipn.macsys for the
+# standalone build), not the name: macOS renames a re-added service to
+# "Tailscale 2" and so on.
+connected_line="$(scutil --nc list 2>/dev/null | awk '/\(Connected\)/ {print; exit}')"
+connected_name="$(printf '%s\n' "$connected_line" | awk -F'"' 'NF > 1 {print $2}')"
 if [ -n "$connected_name" ]; then
   printf 'status\tconnected\n'
   printf 'name\t%s\n' "$connected_name"
@@ -26,8 +31,12 @@ fi
 # Do not use generic utun interfaces for VPN detection: Tailscale and other
 # network extensions can leave utun devices around after disconnecting. Only
 # show Tailscale-specific details when macOS reports the connected VPN service
-# as Tailscale.
-if [ "$connected_name" = "Tailscale" ]; then
+# as Tailscale (by type, see above).
+case "$connected_line" in
+*'(io.tailscale.ipn'*) is_tailscale=1 ;;
+*) is_tailscale= ;;
+esac
+if [ -n "$is_tailscale" ]; then
   if command -v tailscale >/dev/null 2>&1; then
     ts="$(command -v tailscale)"
   elif [ -x /usr/local/bin/tailscale ]; then
