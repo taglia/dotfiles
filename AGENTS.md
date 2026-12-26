@@ -102,3 +102,17 @@ channel inside a weekly update without the user's go-ahead.
   PR #617), remove the `markdown-table-wrap` plugin, its `extraPlugins` /
   `extraConfigLua` setup, and re-enable `plugins.render-markdown.settings.pipe_table`
   with the new wrapping option.
+- **mise `paranoid` is a temporary workaround** (`files/mise/config.toml`,
+  `paranoid = ["config"]`): added 2026-12-26 for
+  [GHSA-88vw-p7pp-r9v8](https://github.com/jdx/mise/security/advisories/GHSA-88vw-p7pp-r9v8),
+  where an untrusted project config can run an unpublished commit of a tool
+  installed from Git through `npm:`, `pypi:` or `pipx:`. The fix is in mise
+  2026.12.17; nixpkgs-unstable had 2026.11.6 at the time. The setting makes
+  every project config (`mise.toml`, `.tool-versions`, `.python-version`) need
+  `mise trust`, and the shims fail in untrusted project folders until then. In
+  every weekly update review, report the locked mise version
+  (`programs.mise.package` in `modules/home/cli-tools.nix`, taken from
+  `nixpkgs-unstable`). Once it is 2026.12.17 or later, ask the user whether
+  they want the setting removed; do not remove it without their answer, since
+  they may prefer to keep it. If they agree, delete the setting, its comment
+  and this entry.

@@ -18,3 +18,11 @@ idiomatic_version_file_enable_tools = ["python"]
 # Delay fuzzy tool-version resolution so newly published runtimes and tools
 # have a ten-day observation window before mise will select them.
 minimum_release_age = "10d"
+
+# Temporary: require `mise trust` for every project config (mise.toml,
+# .tool-versions, .python-version). Workaround for GHSA-88vw-p7pp-r9v8, fixed
+# in mise 2026.12.17 while nixpkgs still ships 2026.11.6. In an untrusted
+# project folder the shims (node, npm, python, uv) exit with "not trusted"
+# until `mise trust` is run there, and editing a trusted file revokes its
+# trust. Removal is tracked in AGENTS.md under "Pending upstream checks".
+paranoid = ["config"]
