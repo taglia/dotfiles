@@ -11,6 +11,14 @@
   boot.loader.systemd-boot.enable = false;
   boot.loader.efi.canTouchEfiVariables = false;
 
+  # SSH is reachable from the Internet and wheel has passwordless sudo, so a
+  # guessed password would mean root: accept keys only. Keyboard-interactive has
+  # to go too, since PAM would still offer a password prompt through it.
+  services.openssh.settings = {
+    PasswordAuthentication = false;
+    KbdInteractiveAuthentication = false;
+  };
+
   # The NixOS release this machine was first installed from. Leave it alone even
   # as the flake's nixpkgs moves forward.
   system.stateVersion = "26.05";
