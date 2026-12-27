@@ -1,4 +1,4 @@
-{ modulesPath, ... }:
+{ lib, modulesPath, ... }:
 
 {
   imports = [
@@ -17,6 +17,9 @@
   services.openssh.settings = {
     PasswordAuthentication = false;
     KbdInteractiveAuthentication = false;
+    # amazon-image.nix allows root in with the EC2 key pair, and re-adds that
+    # key at boot if root's authorized_keys is missing. Use sudo instead.
+    PermitRootLogin = lib.mkForce "no";
   };
 
   # The NixOS release this machine was first installed from. Leave it alone even
