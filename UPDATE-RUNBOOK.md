@@ -46,8 +46,12 @@ Run `just check-app-updates` and `just update-mas` as the GUI-logged-in user.
    via `gh api`, including build-only changes. The tap is pinned: review
    `nix flake update homebrew-rootshell` and activate the change as in steps
    1–2. If a build-only change is skipped, check in Rootshell itself.
-   For App Store installs, use the Store's version, not a vendor's direct
-   download. Ignore testing or beta channels unless intentionally enrolled.
+
+   For Bitwarden with an App Store receipt, the check reports Singapore
+   Mac App Store updates separately from newer stable macOS releases on
+   GitHub. An upstream-only gap is informational. Review the release notes
+   and keep updating via the App Store rather than installing the DMG.
+   Ignore testing or beta channels unless intentionally enrolled.
 
    Both `check-brew` and `check-brew-updates` also check matching receipts:
    when Homebrew's recorded version equals the catalog, even `--greedy`

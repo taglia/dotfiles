@@ -94,6 +94,46 @@ def vendor(name, url):
         print(f"{name}: {current} -> {latest} (update in the app)")
 
 
+def bitwarden_upstream():
+    # The releases feed also contains other clients and platform-specific fixes.
+    releases = json.loads(subprocess.check_output([
+        "gh", "api", "repos/bitwarden/clients/releases?per_page=50",
+    ], timeout=20))
+    versions = []
+    for release in releases:
+        match = re.fullmatch(r"desktop-v(\d+\.\d+\.\d+)", release["tag_name"])
+        if not match or release["draft"] or release["prerelease"]:
+            continue
+        if any(asset["name"].endswith(".dmg") for asset in release["assets"]):
+            versions.append(match[1])
+    if not versions:
+        raise ValueError("no stable macOS desktop release found")
+    return max(versions, key=number)
+
+
+def bitwarden():
+    app = Path("/Applications/Bitwarden.app")
+    if not (app / "Contents/_MASReceipt/receipt").is_file():
+        return
+    current, _ = installed(app)
+    listing = json.loads(fetch(
+        "https://itunes.apple.com/lookup?id=1352778147&country=sg&entity=macSoftware"
+    ))
+    store = next((item.get("version") for item in listing["results"]
+                  if item.get("bundleId") == "com.bitwarden.desktop"), None)
+    if not number(current) or not isinstance(store, str) or not number(store):
+        raise ValueError("missing or invalid installed or Singapore App Store version")
+    if number(current) < number(store):
+        print(f"Bitwarden: {current} -> {store} (update in the Singapore App Store)")
+
+    # A newer DMG is not an installable Store update or necessarily a security fix.
+    upstream = bitwarden_upstream()
+    if number(upstream) > max(number(current), number(store)):
+        print(f"Bitwarden: Singapore App Store {store} trails upstream {upstream} "
+              f"(installed {current}; informational only)")
+        print(f"  https://github.com/bitwarden/clients/releases/tag/desktop-v{upstream}")
+
+
 def rootshell():
     app = Path("/Applications/rootshell.app")
     if not app.exists():
@@ -121,6 +161,7 @@ def main():
     checks = [("Homebrew", casks, (args.receipts_only,))]
     if not args.receipts_only:
         checks.extend((name, vendor, (name, url)) for name, url in FEEDS.items())
+        checks.append(("Bitwarden", bitwarden, ()))
         checks.append(("rootshell", rootshell, ()))
     failed = False
     for name, check, params in checks:

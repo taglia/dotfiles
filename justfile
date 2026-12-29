@@ -46,7 +46,7 @@ gc *args:
 check-brew-declared target="mbp":
     scripts/check-homebrew-apps.sh "{{target}}"
 
-# Daily user: live cask catalog, selected vendor feeds and upstream rootshell.
+# Daily user: casks, vendor feeds, Bitwarden App Store lag and upstream rootshell.
 check-app-updates:
     /usr/bin/python3 -I scripts/check-app-updates.py
 
