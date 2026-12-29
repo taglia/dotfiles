@@ -46,6 +46,10 @@ gc *args:
 check-brew-declared target="mbp":
     scripts/check-homebrew-apps.sh "{{target}}"
 
+# Daily user: live cask catalog, selected vendor feeds and upstream rootshell.
+check-app-updates:
+    /usr/bin/python3 -I scripts/check-app-updates.py
+
 update-nix:
     nix flake update
 
@@ -62,6 +66,7 @@ check-brew-updates:
     brew update
     brew outdated --formula --verbose
     brew outdated --cask --verbose
+    /usr/bin/python3 -I scripts/check-app-updates.py --receipts-only
     mas outdated
 
 # Run as the Homebrew admin user, which owns the prefix. Casks with
@@ -90,13 +95,13 @@ update-mas:
 # diagnostic below and refused by update-brew-greedy.
 self_update_only := "tailscale-app"
 
-# check-brew-greedy without `--greedy`: auto_updates casks appear only when the
-# installed app bundle is older than the catalog, so this list is actionable.
+# Check the bundles brew skips when its receipt already matches the catalog.
 # Run as the Homebrew admin user, which owns the prefix.
 check-brew:
     {{brew_admin_guard}}
     brew update
     brew outdated --cask --verbose
+    /usr/bin/python3 -I scripts/check-app-updates.py --receipts-only
 
 # Diagnostic only, not an upgrade queue. `--greedy` bypasses the bundle-version
 # check, so this lists every auto_updates cask whose Caskroom record differs
