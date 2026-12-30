@@ -73,7 +73,6 @@ in
         };
       }
       "/Applications/Drafts.app"
-      "/Applications/DEVONthink.app"
       "/Applications/Obsidian.app"
       {
         spacer = {
