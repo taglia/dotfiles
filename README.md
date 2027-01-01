@@ -132,7 +132,8 @@ sudo darwin-rebuild switch --flake .#mbp
 Homebrew and Mac App Store apps are declared in `modules/darwin/homebrew.nix`. Current activation behavior is intentionally declarative:
 
 - declared brews, casks, and MAS apps are installed if missing
-- `nix-homebrew` pins the Homebrew client and the third-party Rootshell tap in `flake.lock`; taps are immutable and trust is limited to the Rootshell cask
+- `nix-homebrew` installs the Homebrew client and the third-party Rootshell tap from `flake.lock`; taps are immutable and trust is limited to the Rootshell cask
+- the Homebrew client version is the release tag of the `brew-src` input in `flake.nix`; `nix flake update` does not move it, so bump the tag deliberately (see `AGENTS.md`, "Homebrew client currency")
 - official formulae and casks continue to use Homebrew's signed JSON API rather than Nix-pinned `homebrew/core` / `homebrew/cask` taps
 - Homebrew metadata is **not** auto-updated and formulae/casks are **not** upgraded during activation or ordinary manual commands; run `just update-brew` explicitly instead
 - undeclared Homebrew and MAS apps can be removed, including related support files where Homebrew supports zapping, because `cleanup = "zap"` is enabled

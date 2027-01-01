@@ -16,7 +16,22 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nix-homebrew.url = "github:zhaofengli/nix-homebrew";
+    # nix-homebrew pins the Homebrew client in its own flake and bumps it
+    # about once a month, which trails Homebrew's security releases. The
+    # client is pinned here instead (`brew-src` below) and handed to the
+    # module in modules/darwin/homebrew.nix.
+    nix-homebrew = {
+      url = "github:zhaofengli/nix-homebrew";
+      inputs.brew-src.follows = "brew-src";
+    };
+
+    # The Homebrew client, pinned to a release tag. `nix flake update` never
+    # moves a tag: to bump it, change the tag here and run
+    # `nix flake update brew-src` (see AGENTS.md, "Homebrew client currency").
+    brew-src = {
+      url = "github:Homebrew/brew/7.0.25";
+      flake = false;
+    };
 
     # The only non-official Homebrew tap. Keep it locked separately from the
     # signed Homebrew API used for official formulae and casks.

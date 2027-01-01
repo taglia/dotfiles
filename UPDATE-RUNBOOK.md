@@ -17,6 +17,21 @@ Run `just check-app-updates` and `just update-mas` as the GUI-logged-in user.
    just check
    ```
 
+   The Homebrew client is pinned to a release tag (the `brew-src` input in
+   `flake.nix`), which `just update-nix` never moves. Bump it to the latest
+   release every week, and verify the release before accepting it: see
+   "Homebrew client pin" below. Do not assume a release is safe because it
+   is new or official.
+
+   ```bash
+   # after changing the tag in flake.nix
+   nix flake update brew-src
+   git diff -- flake.lock flake.nix
+   just check
+   ```
+
+   Commit the pin bump separately from the weekly lock update.
+
 2. Commit and push the verified lock as the daily user, then pull it into
    the admin user's clone and activate it there (only the admin user can
    switch; its clone pulls from the Gitea remote). This also activates the
@@ -144,4 +159,109 @@ wait for the next weekly run.
    just check-brew-declared
    ```
 
+4. Re-evaluate the Homebrew client pin. This flake pins the client itself
+   because nix-homebrew's own pin trailed Homebrew's security releases by
+   weeks. Once a month, check whether that is still the better choice: did a
+   pin bump fail or break `brew`, is nix-homebrew still maintained and has its
+   own pin caught up, and does the setup still justify itself against plain
+   Homebrew. The criteria are in `AGENTS.md` under "Re-evaluating the
+   approach". Confirm the installed release at the same time:
+
+   ```bash
+   readlink /opt/homebrew/Library/Homebrew   # .../brew-<version>-patched/...
+   ```
+
 Do not use a global `--greedy` or `--force` cask upgrade.
+
+## Homebrew client pin
+
+The client is the `brew-src` input in `flake.nix`, pinned to a release tag.
+nix-homebrew installs it from the Nix store, patches it, and runs it with the
+Ruby from nixpkgs instead of Homebrew's own Portable Ruby. The maintainer of
+nix-homebrew has not tested the releases pinned here, and Homebrew does not
+test this combination at all.
+
+The weekly bump takes the newest release. **Its safety is never assumed: it
+is verified on every bump, and the result is reported.** Being the latest
+official release, fixing an advisory, or having passed last week proves
+nothing about this week's release. A check that could not be run is reported
+as "not verified", never as passed.
+
+### Verify every bump
+
+Where it comes from:
+
+1. The release is published, is neither a draft nor a prerelease, and is the
+   latest one (`gh api repos/Homebrew/brew/releases/tags/<version>`).
+2. The tag points to the commit locked in `flake.lock`. That commit has a
+   valid signature and is an ancestor of the default branch
+   (`compare/<sha>...main` reports `behind_by` 0).
+3. The old tag is an ancestor of the new one (`compare/<old>...<new>` reports
+   `ahead` with `behind_by` 0).
+4. The lock diff touches only `brew-src`.
+
+What changed:
+
+5. Read the notes of every release since the old pin.
+6. List the commits and changed files between the two tags. Read the diffs
+   that touch downloads and checksums, attestations, the sandbox, tap trust,
+   the API client, analytics, `brew.sh`, `cmd/update.sh` and the choice of
+   Ruby (`utils/ruby.sh`). Say which of these were read and which were not.
+7. List the advisories the bump fixes and any that still affect the new
+   release.
+8. Search the issues opened since the release for regressions, above all on
+   the installed macOS version and for the declared formulae and casks.
+
+Whether it fits this setup:
+
+9. `nix-homebrew.package.version` of the `mbp` configuration evaluates to the
+   new tag.
+10. The `brew-<version>-patched` derivation from the `mbp` system closure
+    builds. nix-homebrew's patch uses `--replace-fail`, so a release it no
+    longer matches fails here.
+11. What the release requires of its Ruby still holds for the nixpkgs Ruby
+    named at the end of the patched `Library/Homebrew/utils/ruby.sh`. Since
+    7.0.25, bottle attestations are verified by default, and outside
+    Portable Ruby the verifier refuses to run unless the JSON library is
+    `~> 2.18.3` or `>= 2.19.2`
+    (`Library/Homebrew/attestation/verifier/requirements.rb`). Compare it
+    with `ruby -e 'require "json"; puts JSON::VERSION'` for that Ruby.
+12. `just check` passes.
+
+After the switch, as the admin user:
+
+13. `readlink /opt/homebrew/Library/Homebrew` names the new version.
+    `brew --version` cannot show it.
+14. `just check-brew-updates` runs without errors, and the next formula
+    upgrade gets through attestation verification.
+
+### Red flags
+
+Each of these stops the bump. Keep the old tag, or the newest release that
+has no flag, and say which advisories stay open because of it:
+
+- the release is a draft or prerelease, was withdrawn or retagged, or an
+  unchanged tag suddenly locks to a different commit or hash;
+- the tag's commit has no valid signature or is not on the default branch;
+- a change weakens or removes a check (checksums, attestations, sandbox, tap
+  trust, API signatures), or adds a network destination or data collection
+  that the release notes do not explain;
+- an advisory affects the new release and has no fix, or there is a report
+  that Homebrew's release process or infrastructure was compromised;
+- an open regression report matches this setup: the installed macOS version,
+  a declared formula or cask, or running without Portable Ruby;
+- evaluation, the patched build or `just check` fails, or the nixpkgs Ruby
+  does not meet a requirement of the release;
+- after the switch, `brew` errors out or rejects a bottle's attestation.
+
+Raise a red flag where it cannot be missed: as the first item of the review
+report, under a "Red flags" heading, and as the first line of the summary
+given to the user. Never place it in a list of routine findings, and never
+soften it because the release also fixes something. State "Red flags: none"
+explicitly when there are none, together with what was not verified.
+
+Changes in default behavior are not red flags, but always report them, for
+example a check that became mandatory or a change to analytics.
+
+To go back, restore the last good tag in `flake.nix`, run
+`nix flake update brew-src`, then check and switch as usual.

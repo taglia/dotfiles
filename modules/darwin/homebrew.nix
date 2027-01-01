@@ -14,6 +14,9 @@ let
   # escalation stays behind that account's own password. Forks override the
   # name via `adminUsername` in identity.nix (see flake.nix).
   homebrewAdmin = user.adminUsername or "richie";
+  # Release tag of the `brew-src` input in flake.nix, read from flake.lock so
+  # the tag is written in one place only.
+  brewVersion = (lib.importJSON ../../flake.lock).nodes.brew-src.original.ref;
 in
 {
   # Pin the Homebrew client and the only third-party tap in flake.lock. Keep
@@ -24,6 +27,18 @@ in
     user = homebrewAdmin;
     autoMigrate = true;
     mutableTaps = false;
+
+    # The client pinned in this flake, not the one nix-homebrew pins itself.
+    # nix-homebrew's default package takes its name and version from its own
+    # lock, so both are set here to match the pinned tag. The installed
+    # release shows in the store path behind /opt/homebrew/Library/Homebrew
+    # (`brew-<version>-patched`). `brew --version` cannot tell: with Homebrew 7
+    # it prints ">=4.3.0 (shallow or no git repository)" until nix-homebrew
+    # embeds the version again (zhaofengli/nix-homebrew#206).
+    package = inputs.brew-src // {
+      name = "brew-${brewVersion}";
+      version = brewVersion;
+    };
 
     taps = {
       "kitknox/homebrew-rootshell" = inputs.homebrew-rootshell;

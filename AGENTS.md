@@ -63,6 +63,72 @@ separate from the weekly lock update, and remind that the old release is
 supported for about one month after the new one ships. Do not bump the
 channel inside a weekly update without the user's go-ahead.
 
+## Homebrew client currency
+
+The Homebrew client is pinned by this flake, not by nix-homebrew: the
+`brew-src` input in `flake.nix` names a release tag
+(`github:Homebrew/brew/<version>`), nix-homebrew's own `brew-src` follows it,
+and `modules/darwin/homebrew.nix` passes it to `nix-homebrew.package`. A tag
+never moves with `nix flake update`, so reviewing and updating the pin is
+part of every weekly update review. This replaced waiting for nix-homebrew's
+own bumps on 2027-01-01, when its pin (7.0.15) trailed five Homebrew
+advisories.
+
+Each week, with `gh api`:
+
+- list the releases since the pinned tag, with dates
+  (`repos/Homebrew/brew/releases?per_page=10`), and read their notes;
+- list the Homebrew advisories whose patched version is newer than the pinned
+  tag (`repos/Homebrew/brew/security-advisories`).
+
+Then update the pin to the latest release: change the tag in `flake.nix` and
+run `nix flake update brew-src`.
+
+Do not assume the new release is safe. Work through every step of "Verify
+every bump" in `UPDATE-RUNBOOK.md` ("Homebrew client pin") and check the
+result against its "Red flags" list. nix-homebrew runs the client with the
+nixpkgs Ruby and a patch its maintainer has not tested against this release,
+so "latest official release" is not evidence. An unattended audit that may
+not build reports the patched build as not verified.
+
+A red flag stops the bump: restore the old tag, or pin the newest release
+without a flag, and name the advisories left open. Report it as the first
+item of the review report under a "Red flags" heading and as the first line
+of the summary, never among routine findings. When there is none, write
+"Red flags: none" and list what was not verified; a step that was skipped or
+could not run is "not verified", not passed.
+
+Also report the old and new version, the age of the new release, what the
+releases in between changed for security, any change in default behavior,
+and any advisory still open. Save the evidence in the review folder. Keep
+the pin bump as its own commit, separate from the weekly lock update. After
+a switch, the installed release is the store path behind
+`/opt/homebrew/Library/Homebrew`; `brew --version` does not show it
+(zhaofengli/nix-homebrew#206).
+
+### Re-evaluating the approach
+
+In the first weekly review of each month, also judge whether pinning the
+client here is still the right choice, and report a recommendation to keep
+it, return to nix-homebrew's own pin, or drop nix-homebrew for plain
+Homebrew. Look at:
+
+- stability: whether any pin bump since the last evaluation failed the
+  patched build or broke `brew` after a switch, and how long the pin stayed
+  behind because of it;
+- nix-homebrew itself: its last commit date, the `brew-src` version it pins
+  now and how far that trails the latest release, whether
+  zhaofengli/nix-homebrew#206 has merged, and any open issue about breakage
+  with current Homebrew. If nix-homebrew keeps up with security releases
+  again, its own pin is enough and ours can go. If it looks unmaintained,
+  plain Homebrew becomes the safer base;
+- safety: what the setup still buys over plain Homebrew (immutable taps
+  reviewed through `flake.lock`, a client that cannot update itself, trust
+  limited to one cask, a prefix owned by the admin user), weighed against
+  running a Homebrew release that nix-homebrew's maintainer has not tested.
+
+Do not change the approach without the user's go-ahead.
+
 ## Pending upstream checks
 
 - **snacks.nvim patched for tmux `extended-keys always`**
