@@ -40,6 +40,14 @@ in
       version = brewVersion;
     };
 
+    # Homebrew 7.0.17+ rejects nix-homebrew's "nix" placeholders in
+    # update-report. Only the catalog updates, so both revisions are the
+    # same pinned client commit. Drop once the launcher does this itself.
+    extraEnv = {
+      HOMEBREW_UPDATE_BEFORE = inputs.brew-src.rev;
+      HOMEBREW_UPDATE_AFTER = inputs.brew-src.rev;
+    };
+
     taps = {
       "kitknox/homebrew-rootshell" = inputs.homebrew-rootshell;
     };

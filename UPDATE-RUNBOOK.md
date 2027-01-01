@@ -226,7 +226,19 @@ Whether it fits this setup:
     `~> 2.18.3` or `>= 2.19.2`
     (`Library/Homebrew/attestation/verifier/requirements.rb`). Compare it
     with `ruby -e 'require "json"; puts JSON::VERSION'` for that Ruby.
-12. `just check` passes.
+12. Run `just check`. Before switching, inspect the newly built prefix
+    launcher, not the active one. Check the last exports of both
+    `HOMEBREW_UPDATE_BEFORE` and `HOMEBREW_UPDATE_AFTER` against the locked
+    `brew-src` commit and the candidate client's validation in
+    `cmd/update_report/{report,reporter}.rb`. Stop if either differs or
+    fails validation. A build alone does not exercise `brew update`.
+
+    **2027-01-01 regression:** 7.0.25 built but rejected nix-homebrew's
+    `nix` placeholders (validation introduced in 7.0.17). As admin, a
+    temporary launcher using the pinned commit for both values refreshed
+    both catalogs successfully. Keep the pin with this workaround for now.
+    Reassess it monthly and record each decision here. Remove the override
+    only after testing a compatible upstream launcher.
 
 After the switch, as the admin user:
 
